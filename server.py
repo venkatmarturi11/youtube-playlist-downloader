@@ -62,6 +62,27 @@ class CustomHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
                 self.send_json({"text": clip_text})
             except Exception as e:
                 self.send_json({"error": str(e)}, 500)
+        elif parsed_url.path == '/api/download-app':
+            import zipfile
+            import io
+            
+            memory_file = io.BytesIO()
+            files_to_zip = ['server.py', 'desktop.py', 'app.js', 'index.html', 'styles.css', 'requirements.txt', 'run-desktop-version.bat']
+            
+            with zipfile.ZipFile(memory_file, 'w', zipfile.ZIP_DEFLATED) as zf:
+                for file_name in files_to_zip:
+                    file_path = os.path.join(DIRECTORY, file_name)
+                    if os.path.exists(file_path):
+                        zf.write(file_path, file_name)
+            
+            memory_file.seek(0)
+            
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/zip')
+            self.send_header('Content-Disposition', 'attachment; filename="DesktopDownloader_Portable.zip"')
+            self.send_header('Content-Length', str(len(memory_file.getvalue())))
+            self.end_headers()
+            self.wfile.write(memory_file.getvalue())
         elif parsed_url.path.startswith('/api/stream/'):
             video_name = urllib.parse.unquote(parsed_url.path.split('/api/stream/')[1])
             bd_dir = os.path.abspath(os.path.join(DIRECTORY, "..", "BD"))

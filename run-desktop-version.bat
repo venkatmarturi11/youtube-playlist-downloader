@@ -5,6 +5,6 @@ echo      Playlist Downloader Launcher
 echo ============================================
 echo.
 
-echo Starting application...
+echo Starting native desktop application...
 cd /d "%~dp0"
-python server.py
+python desktop.py

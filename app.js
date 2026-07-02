@@ -302,22 +302,23 @@ if (elBtnMinimizeDownloads) {
     });
 }
 
-// Paste clipboard via Python backend API
+// Paste clipboard via Standard Web API (HTTPS)
 document.getElementById('btn-paste').addEventListener('click', async () => {
     try {
-        const input = document.getElementById('et-playlist-url');
-        const response = await fetch('/api/clipboard');
-        if (!response.ok) throw new Error("Clipboard API failed");
-        
-        const data = await response.json();
-        if (data.text) {
-            input.value = data.text;
+        if (!navigator.clipboard) {
+            showError("Your browser does not support clipboard reading, or you denied permission.");
+            return;
+        }
+        const text = await navigator.clipboard.readText();
+        if (text) {
+            const input = document.getElementById('et-playlist-url');
+            input.value = text;
             input.focus();
         } else {
             showError("Your clipboard is empty.");
         }
     } catch (err) {
-        showError("Failed to read clipboard from system.");
+        showError("Paste failed. Please right-click the box and choose Paste, or press Ctrl+V.");
     }
 });
 

@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+temp_downloads/
+build/
+dist/
+*.spec
+.tempmediaStorage/
+*.egg-info/

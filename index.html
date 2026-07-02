@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Playlist Downloader</title>
+    <link rel="stylesheet" href="styles.css?v=2">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="app-header">
+        <div class="logo-container">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="header-icon"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            <h1>Playlist Downloader</h1>
+        </div>
+    </header>
+
+    <div class="main-layout">
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <h2>Load Playlist</h2>
+                <div class="input-group">
+                    <input type="text" id="et-playlist-url" class="url-input" placeholder="Paste YouTube Playlist URL...">
+                    <button id="btn-paste" class="btn-icon" title="Paste from clipboard">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
+                    </button>
+                </div>
+                <button id="btn-load-playlist" class="btn-primary">Load Contents</button>
+                <div id="inline-error" style="color: #ff6b6b; margin-top: 12px; font-size: 14px; display: none;"></div>
+            </div>
+
+            <div id="pb-loading" class="loader-container" style="display: none;">
+                <div class="spinner"></div>
+                <span>Fetching metadata...</span>
+            </div>
+
+            <div id="layout-playlist-details" class="sidebar-section playlist-info-section" style="display: none;">
+                <h3 id="tv-playlist-name">Playlist Title</h3>
+                <p id="tv-playlist-desc">Playlist description goes here...</p>
+                <div class="playlist-stats">
+                    <span id="tv-videos-count" class="badge">0 videos</span>
+                </div>
+                
+                <div class="divider"></div>
+                <h2>Download Options</h2>
+                
+                <div class="options-group">
+                    <label class="group-label">Quality</label>
+                    <div class="quality-grid">
+                        <label class="quality-card">
+                            <input type="radio" name="quality" value="v_360p">
+                            <div class="card-content">
+                                <span class="q-title">360P</span><span class="q-size">SD</span>
+                            </div>
+                        </label>
+                        <label class="quality-card">
+                            <input type="radio" name="quality" value="v_720p" checked>
+                            <div class="card-content">
+                                <span class="q-title">720P</span><span class="q-size">HD</span>
+                            </div>
+                        </label>
+                        <label class="quality-card">
+                            <input type="radio" name="quality" value="v_highest">
+                            <div class="card-content">
+                                <span class="q-title">Highest</span><span class="q-size">Max</span>
+                            </div>
+                        </label>
+                        <label class="quality-card">
+                            <input type="radio" name="quality" value="m_mp3">
+                            <div class="card-content">
+                                <span class="q-title">Audio</span><span class="q-size">MP3</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="options-group toggle-group">
+                    <label for="switch-dialog-subtitles">Download Subtitles</label>
+                    <label class="switch">
+                        <input type="checkbox" id="switch-dialog-subtitles">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="selection-summary">
+                    <span id="tv-selection-ratio">0 items selected</span>
+                    <button id="btn-dialog-download" class="btn-primary btn-large">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        Start Download
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <main class="content-area">
+            <div class="list-controls" id="layout-list-controls" style="display: none;">
+                <div class="select-all-wrapper">
+                    <label class="checkbox-container">
+                        <input type="checkbox" id="cb-select-all" checked>
+                        <span class="checkmark"></span>
+                        Select All
+                    </label>
+                </div>
+                <div class="range-selector">
+                    <span>Range:</span>
+                    <input type="number" id="et-range-start" value="1" min="1">
+                    <span>to</span>
+                    <input type="number" id="et-range-end" value="10" min="1">
+                    <button id="btn-select-range" class="btn-secondary">Apply</button>
+                    <button id="btn-clear-range" class="btn-text">Clear</button>
+                </div>
+            </div>
+
+            <div id="empty-state" class="empty-state">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"></rect><polyline points="17 2 12 7 7 2"></polyline></svg>
+                <h2>No Playlist Loaded</h2>
+                <p>Paste a playlist URL in the sidebar to get started.</p>
+            </div>
+
+            <div id="rv-tracks" class="tracks-list">
+            </div>
+        </main>
+    </div>
+
+    <!-- Floating Downloads Window -->
+    <div id="floating-downloads" class="floating-window" style="display: none;">
+        <div class="floating-header">
+            <h3>Active Downloads</h3>
+            <div class="floating-actions">
+                <button id="btn-floating-pause" class="btn-action btn-small">Pause</button>
+                <button id="btn-floating-cancel" class="btn-danger btn-small">Cancel All</button>
+                <button id="btn-minimize-downloads" class="btn-icon-small">_</button>
+            </div>
+        </div>
+        <div class="floating-content" id="floating-content-area">
+            <div id="active-downloads-list" class="active-downloads-list">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden compat elements -->
+    <div style="display: none;">
+        <button id="btn-back"></button>
+        <button id="btn-show-downloads"></button>
+        <div id="header-title"></div>
+        <div id="layout-range-selection"></div>
+        <button id="btn-selection-done"></button>
+        <button id="btn-action-pause"></button>
+        <div id="btn-select-all-group"></div>
+        <div id="cb-select-all-icon"></div>
+        <div id="card-select-bar"></div>
+        <div id="tv-storage-free-space"></div>
+        <div id="dialog-options"></div>
+        <div id="dialog-items-selected"></div>
+        <div id="input-section"></div>
+        <button id="btn-download-playlist"></button>
+    </div>
+    <script src="app.js?v=2"></script>
+</body>
+</html>
